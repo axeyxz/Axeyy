@@ -168,10 +168,11 @@ public class CloneAppsActivity extends Activity {
         loading = true;
         executor.execute(() -> {
             String output = runShell("cmd user list -v");
-            if (output == null || output.trim().isEmpty()) {
-                output = runShell("pm list users");
-            }
             int found = findManagedProfileId(output == null ? "" : output);
+            if (found < 0) {
+                output = runShell("pm list users");
+                found = findManagedProfileId(output == null ? "" : output);
+            }
             managedUserId = found;
             runOnUiThread(() -> {
                 loading = false;
@@ -221,8 +222,8 @@ public class CloneAppsActivity extends Activity {
             while ((line = reader.readLine()) != null) out.append(line).append('\n');
             BufferedReader error = new BufferedReader(new InputStreamReader(process.getErrorStream()));
             while ((line = error.readLine()) != null) out.append(line).append('\n');
-            process.waitFor();
-            return out.toString();
+            int exitCode = process.waitFor();
+            return out.toString() + "\n__EXIT_CODE__=" + exitCode;
         } catch (Exception e) {
             return "ERROR: " + e.getMessage();
         } finally {
@@ -280,7 +281,7 @@ public class CloneAppsActivity extends Activity {
         setStatus("Memasang " + label + " ke Work Profile…");
         executor.execute(() -> {
             String result = runShell("pm install-existing --user " + managedUserId + " " + shellQuote(packageName));
-            boolean success = result != null && !result.startsWith("ERROR:");
+            boolean success = result != null && result.contains("__EXIT_CODE__=0");
             String detail = result == null ? "Tidak ada respons dari package manager." : result.trim();
             runOnUiThread(() -> {
                 if (isFinishing()) return;
