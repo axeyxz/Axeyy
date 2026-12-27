@@ -29,7 +29,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          grep -q "package: name='com.axeyy.app' versionCode='11' versionName='2.0.0'" <<< "$BADGING"
+          grep -q "package: name='com.axeyy.kerjabree' versionCode='1' versionName='1.0.0'" <<< "$BADGING"
           grep -q "sdkVersion:'28'" <<< "$BADGING"
           grep -q "targetSdkVersion:'35'" <<< "$BADGING"
       - uses: actions/upload-artifact@v4
