@@ -177,18 +177,22 @@ public class MainActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setOrientation(LinearLayout.HORIZONTAL);
-        TextView logo = label("AXEY", 31, textPrimary, true);
+        TextView logo = label("KERJA BREE", 25, textPrimary, true);
         logo.setLetterSpacing(.12f);
         header.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
         Button theme = actionButton(dark ? "☀ Terang" : "☾ Gelap", false, this::toggleTheme);
         header.addView(theme, new LinearLayout.LayoutParams(-2, dp(44)));
         page.addView(header);
 
-        TextView subtitle = label("WORKSPACE MANAGER", 11, accent, true);
+        TextView subtitle = label("YOUR PERSONAL WORKSPACE", 11, accent, true);
         subtitle.setLetterSpacing(.14f);
         LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(-1, -2);
         subtitleParams.topMargin = dp(3);
         page.addView(subtitle, subtitleParams);
+
+        addButton(page, "CLONE APPS VIA SHIZUKU", true, () -> {
+            startActivity(new Intent(this, CloneAppsActivity.class));
+        });
 
         addSection(page,
             active ? "● WORK PROFILE AKTIF" : managedProfileContext ? "● BERJALAN DI WORK PROFILE" : "○ WORK PROFILE BELUM AKTIF",
@@ -248,7 +252,7 @@ public class MainActivity extends Activity {
         );
         addEnterpriseIntegrationSection(page);
 
-        TextView footer = label("AXEY Work • Android 9+", 11, textSecondary, false);
+        TextView footer = label("Kerja bree • Android 9+", 11, textSecondary, false);
         footer.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(-1, -2);
         footerParams.topMargin = dp(22);
