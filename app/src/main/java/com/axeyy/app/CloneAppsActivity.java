@@ -174,15 +174,16 @@ public class CloneAppsActivity extends Activity {
                 output = runShell("pm list users");
                 found = findManagedProfileId(output == null ? "" : output);
             }
-            managedUserId = found;
+            final int discoveredUserId = found;
+            managedUserId = discoveredUserId;
             runOnUiThread(() -> {
                 loading = false;
                 if (isFinishing()) return;
-                if (found < 0) {
+                if (discoveredUserId < 0) {
                     setStatus("Work Profile belum ditemukan. Buat Work Profile terlebih dahulu dari dashboard Kerja bree. Jika profil sudah ada, perangkat mungkin tidak menampilkan tipe profil ke shell.");
                     listContainer.removeAllViews();
                 } else {
-                    setStatus("Work Profile ditemukan · User ID " + found + ". Pilih aplikasi untuk memasangnya.");
+                    setStatus("Work Profile ditemukan · User ID " + discoveredUserId + ". Pilih aplikasi untuk memasangnya.");
                     showApps();
                 }
             });
