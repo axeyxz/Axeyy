@@ -1,5 +1,10 @@
 name: Audit VirtualApp engine candidate
 on:
+  push:
+    branches: [ axey-doppelganger ]
+    paths:
+      - '.github/workflows/engine-audit.yml'
+      - 'docs/ENGINE_EVALUATION.md'
   workflow_dispatch:
 permissions:
   contents: read
