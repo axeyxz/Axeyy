@@ -1,15 +1,35 @@
-# Engine evaluation
+# Virtualization engine decision — January 2027
 
-## Why the engine is not bundled in prototype 0.1.0
-VSPhone's public instructions for VS Cloner require root permission for Termux in its cloud device, followed by a device restart. A regular Android app cannot assume that it has this level of system access.
+## Candidate under evaluation
 
-VirtualApp_16 is a possible research candidate, not a production-ready dependency. Its public README warns that it is unstable and documents tested compatibility through Android 14. It must not be advertised as Android 16 compatible without independent tests.
+Repository: https://github.com/ISEKHON/VirtualApp
+License file in the repository: Apache-2.0.
+Candidate architecture: in-process app virtualization with virtual package/process management, UID virtualization, Binder service proxies, and native file-path redirection.
 
-## Candidate
-- Repository: https://github.com/f0restw0w/VirtualApp_16
-- License stated in its README: Apache-2.0
-- Reported capabilities: virtual package management, process/UID virtualization and file redirection.
-- Public status: unstable / active development; reported test device is a Redmi running Android 14.
+## Why this is only a candidate
 
-## Next milestone
-Pin and audit the upstream source, reproduce its build in CI, then integrate behind a dedicated adapter. Do not implement stealth or bypasses for app security checks. Expose compatibility warnings instead.
+The upstream README calls the project highly unstable and not recommended for production. Its app module is configured for compileSdk 34, AGP 7.4.2, Gradle 7.5 and NDK 21.4.7075529. The documentation includes Android 15/16 issue notes, but the README's tested-device table specifically reports Android 14 on a Redmi device. Documentation claims are not a substitute for testing on Axey's target phone.
+
+Known limitations documented upstream include:
+- Hidden API exemptions can fail on Android 15–16 and may cause initialization crashes.
+- Background activity launch restrictions can stop some launches.
+- Certificate parsing fallback may present a fake signature, causing some apps (including apps with strict signature checks) to refuse to run.
+- Cloned processes share the host app's SELinux context, so some system resources can be unavailable.
+- Dynamic code loading and native library compatibility require device testing.
+- Xposed is disabled on Android 14+ due to ART incompatibility; Axey does not need to enable it.
+
+## VSPhone comparison
+
+VSPhone's public VS Cloner guide says to grant root access to Termux in the cloud-device Toolbox and restart the cloud device. This is a cloud-device-specific setup and cannot be assumed to work on a normal non-root Android phone.
+
+## Integration gates
+
+Do not bundle the candidate into the production Axey APK until:
+1. Its source builds reproducibly in CI.
+2. A test APK installs and launches on the target ARM64 phone.
+3. A benign test app can be installed, launched, and given separate app data in two virtual instances.
+4. Core functions such as keyboard, camera, notifications, storage picker, WebView, and Play Services are evaluated.
+5. License notices and third-party attributions are preserved.
+6. Known compatibility failures are shown honestly in the UI.
+
+Axey's goal is independent app data and multiple legitimate app sessions. It will not promise invisibility to third-party apps or bypass their integrity, anti-abuse, or account-security checks.
