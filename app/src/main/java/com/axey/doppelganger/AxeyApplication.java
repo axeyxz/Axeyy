@@ -14,6 +14,11 @@ import com.lody.virtual.client.stub.VASettings;
  */
 public final class AxeyApplication extends Application {
     private static final String TAG = "AxeyApplication";
+    private static volatile boolean engineReady;
+
+    public static boolean isEngineReady() {
+        return engineReady;
+    }
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -38,6 +43,7 @@ public final class AxeyApplication extends Application {
                 @Override public void onServerProcess() { }
                 @Override public void onChildProcess() { }
             });
+            engineReady = true;
         } catch (Throwable error) {
             Log.e(TAG, "Virtualization engine process initialization failed", error);
         }
