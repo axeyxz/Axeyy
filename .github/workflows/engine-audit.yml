@@ -1,0 +1,41 @@
+name: Audit VirtualApp engine candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-engine-candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Axey project
+        uses: actions/checkout@v4
+        with:
+          ref: axey-doppelganger
+      - name: Checkout upstream engine candidate
+        uses: actions/checkout@v4
+        with:
+          repository: ISEKHON/VirtualApp
+          ref: main
+          path: engine-upstream
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;30.0.0 ndk;21.4.7075529'
+      - name: Build upstream debug APK
+        working-directory: engine-upstream
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: List APK outputs
+        run: find engine-upstream/app/build/outputs/apk -type f -name '*.apk' -print
+      - name: Upload candidate APKs for device testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: VirtualApp-engine-candidate-${{ github.run_number }}
+          path: engine-upstream/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
