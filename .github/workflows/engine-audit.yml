@@ -23,6 +23,24 @@ jobs:
           repository: ISEKHON/VirtualApp
           ref: b3c634ad7941765df3da84a207aca94b7861afae
           path: engine-upstream
+      - name: Apply Axey app branding
+        working-directory: engine-upstream
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          path = Path("app/src/main/res/values/strings.xml")
+          tree = ET.parse(path)
+          root = tree.getroot()
+          for item in root.findall("string"):
+              if item.get("name") in {"app_name", "vxp"}:
+                  item.text = "Axey Doppelganger"
+              elif item.get("name") == "about_page_description":
+                  item.text = "Axey Doppelganger runs supported apps in separate virtual spaces with independent app data. Compatibility depends on the Android version and the app."
+              elif item.get("name") == "alert_for_doze_mode_content":
+                  item.text = "Please allow Axey Doppelganger to run in the background, otherwise notifications from some virtual apps may be delayed."
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -34,16 +52,16 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-34 build-tools;30.0.0 ndk;21.4.7075529'
-      - name: Build upstream debug APK
+      - name: Build Axey virtualization APK
         working-directory: engine-upstream
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleDebug
       - name: List APK outputs
         run: find engine-upstream/app/build/outputs/apk -type f -name '*.apk' -print
-      - name: Upload candidate APKs for device testing
+      - name: Upload Axey APKs for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: VirtualApp-engine-candidate-${{ github.run_number }}
+          name: Axey-Doppelganger-engine-${{ github.run_number }}
           path: engine-upstream/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
