@@ -17,11 +17,17 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import com.lody.virtual.client.core.InstallStrategy;
+import com.lody.virtual.client.core.VirtualCore;
+import com.lody.virtual.client.ipc.VActivityManager;
+import com.lody.virtual.remote.InstallResult;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private final int bg = Color.rgb(8, 13, 23);
@@ -34,6 +40,7 @@ public class MainActivity extends Activity {
     private EditText search;
     private TextView count;
     private final List<AppEntry> apps = new ArrayList<>();
+    private final ExecutorService cloneExecutor = Executors.newSingleThreadExecutor();
 
     private static class AppEntry {
         String name;
@@ -209,6 +216,56 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void cloneAndLaunch(AppEntry app, Button button) {
+        if (!AxeyApplication.isEngineReady()) {
+            Toast.makeText(this, "Mesin virtual belum siap. Periksa kompatibilitas perangkat.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        button.setEnabled(false);
+        button.setText("...");
+        cloneExecutor.execute(() -> {
+            String resultMessage;
+            boolean success = false;
+            try {
+                VirtualCore core = VirtualCore.get();
+                if (!core.isAppInstalled(app.packageName)) {
+                    ApplicationInfo info = getPackageManager().getApplicationInfo(app.packageName, 0);
+                    String apkPath = info.sourceDir;
+                    if (info.splitSourceDirs != null && info.splitSourceDirs.length > 0) {
+                        apkPath = new java.io.File(info.sourceDir).getParent();
+                    }
+                    InstallResult result = core.installPackage(
+                        apkPath,
+                        InstallStrategy.COMPARE_VERSION | InstallStrategy.SKIP_DEX_OPT
+                    );
+                    if (result == null || !result.isSuccess) {
+                        throw new IllegalStateException("Instalasi virtual gagal: " +
+                            (result == null ? "hasil kosong" : result.error));
+                    }
+                }
+                Intent virtualLaunch = core.getLaunchIntent(app.packageName, 0);
+                if (virtualLaunch == null) {
+                    throw new IllegalStateException("Aplikasi terpasang, tetapi aktivitas utama tidak ditemukan.");
+                }
+                int launchResult = VActivityManager.get().startActivity(virtualLaunch, 0);
+                if (launchResult < 0) {
+                    throw new IllegalStateException("Aplikasi virtual gagal dibuka (kode " + launchResult + ").");
+                }
+                success = true;
+                resultMessage = "Clone berhasil dibuat. Membuka ruang virtual…";
+            } catch (Throwable error) {
+                resultMessage = "Gagal clone: " + (error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
+            }
+            final boolean completed = success;
+            final String message = resultMessage;
+            runOnUiThread(() -> {
+                button.setEnabled(true);
+                button.setText(completed ? "Open" : "Retry");
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            });
+        });
+    }
+
     private android.view.View appCard(AppEntry app) {
         LinearLayout card = new LinearLayout(this);
         card.setGravity(Gravity.CENTER_VERTICAL);
@@ -237,9 +294,7 @@ public class MainActivity extends Activity {
         clone.setPadding(dp(4), 0, dp(4), 0);
         clone.setMinWidth(dp(62));
         clone.setBackground(shape(blue, 12));
-        clone.setOnClickListener(v -> Toast.makeText(this,
-            "Engine cloning belum terintegrasi. Belum ada salinan yang dibuat.",
-            Toast.LENGTH_LONG).show());
+        clone.setOnClickListener(v -> cloneAndLaunch(app, clone));
         card.addView(clone, new LinearLayout.LayoutParams(dp(70), dp(40)));
 
         card.setOnClickListener(v -> {
