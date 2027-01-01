@@ -17,7 +17,7 @@ public class AxeyAdminReceiver extends DeviceAdminReceiver {
         try {
             dpm.setProfileEnabled(admin);
             IntentFilter commands=new IntentFilter(MainActivity.ACTION_INSTALL_EXISTING);
-            dpm.addCrossProfileIntentFilter(admin,commands,DevicePolicyManager.FLAG_PARENT_CAN_ACCESS_MANAGED);
+            dpm.addCrossProfileIntentFilter(admin,commands,DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
             Toast.makeText(context,"Axey Work Profile siap digunakan.",Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Log.e("AxeyDoppelganger","Gagal menyiapkan profil kerja",e);
