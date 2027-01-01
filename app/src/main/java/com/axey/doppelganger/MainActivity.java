@@ -52,6 +52,9 @@ public class MainActivity extends Activity {
         dpm=(DevicePolicyManager)getSystemService(DEVICE_POLICY_SERVICE);
         launcherApps=(LauncherApps)getSystemService(LAUNCHER_APPS_SERVICE);
         admin=new ComponentName(this,AxeyAdminReceiver.class);
+        if (dpm!=null && !dpm.isProfileOwnerApp(getPackageName())) {
+            getPackageManager().setComponentEnabledSetting(new ComponentName(this,ProfileCommandActivity.class),PackageManager.COMPONENT_ENABLED_STATE_DISABLED,PackageManager.DONT_KILL_APP);
+        }
         getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg);
         buildScreen(); refreshProfileCard(); scanApps();
     }
@@ -128,7 +131,7 @@ public class MainActivity extends Activity {
     private void cloneAndLaunch(AppEntry app,Button button){
         if(findManagedProfile()==null){Toast.makeText(this,"Buat Work Profile terlebih dahulu.",Toast.LENGTH_LONG).show();return;}
         Intent command=new Intent(ACTION_INSTALL_EXISTING);command.setPackage(getPackageName());command.putExtra(EXTRA_PACKAGE_NAME,app.packageName);
-        sendBroadcast(command);button.setText("Sent");Toast.makeText(this,"Perintah pemasangan dikirim ke Work Profile: "+app.name,Toast.LENGTH_LONG).show();
+        try { startActivity(command); button.setText("Sent"); } catch(Exception e) { Toast.makeText(this,"Tidak bisa meneruskan perintah ke Work Profile: "+e.getMessage(),Toast.LENGTH_LONG).show(); }
     }
     private android.view.View appCard(AppEntry app){
         LinearLayout card=new LinearLayout(this);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(13),dp(12),dp(13),dp(12));card.setBackground(shape(panel,17));
