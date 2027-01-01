@@ -1,2 +1,12 @@
 plugins { id 'com.android.application' }
-android { namespace 'com.axeyy.app'; compileSdk 35; defaultConfig { applicationId 'com.axeyy.app'; minSdk 28; targetSdk 35; versionCode 10; versionName '1.3.6' } }
+android {
+    namespace 'com.axey.doppelganger'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.axey.doppelganger'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+}
