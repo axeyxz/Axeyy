@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         try{startActivityForResult(intent,1001);}catch(Exception e){Toast.makeText(this,"Gagal memulai setup: "+e.getMessage(),Toast.LENGTH_LONG).show();}
     }
     private void openWorkProfile(UserHandle work){
-        try{List<LauncherApps.ActivityInfo> activities=launcherApps.getActivityList(getPackageName(),work);if(activities.isEmpty())throw new IllegalStateException("Axey belum tersedia di profil kerja.");launcherApps.startMainActivity(activities.get(0).getComponentName(),work,(Rect)null,(Bundle)null);}
+        try{List<LauncherActivityInfo> activities=launcherApps.getActivityList(getPackageName(),work);if(activities.isEmpty())throw new IllegalStateException("Axey belum tersedia di profil kerja.");launcherApps.startMainActivity(activities.get(0).getComponentName(),work,(Rect)null,(Bundle)null);}
         catch(Exception e){Toast.makeText(this,"Tidak bisa membuka profil kerja: "+e.getMessage(),Toast.LENGTH_LONG).show();}
     }
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
