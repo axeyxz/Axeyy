@@ -52,9 +52,6 @@ public class MainActivity extends Activity {
         dpm=(DevicePolicyManager)getSystemService(DEVICE_POLICY_SERVICE);
         launcherApps=(LauncherApps)getSystemService(LAUNCHER_APPS_SERVICE);
         admin=new ComponentName(this,AxeyAdminReceiver.class);
-        if (dpm!=null && !dpm.isProfileOwnerApp(getPackageName())) {
-            getPackageManager().setComponentEnabledSetting(new ComponentName(this,ProfileCommandActivity.class),PackageManager.COMPONENT_ENABLED_STATE_DISABLED,PackageManager.DONT_KILL_APP);
-        }
         getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg);
         buildScreen(); refreshProfileCard(); scanApps();
     }
