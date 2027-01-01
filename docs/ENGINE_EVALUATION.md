@@ -34,3 +34,8 @@ Do not bundle the candidate into the production Axey APK until:
 6. Known compatibility failures are shown honestly in the UI.
 
 Axey's goal is independent app data and multiple legitimate app sessions. It will not promise invisibility to third-party apps or bypass their integrity, anti-abuse, or account-security checks.
+
+
+## Axey three-clone target
+
+The product target is three independent virtual instances of WhatsApp Business in addition to the untouched original installation. The pinned VirtualApp source remains an experimental candidate only. Do not label the three-clone feature supported until three instances pass independent-data persistence, restart, and per-instance deletion tests on the target device.
