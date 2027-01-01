@@ -11,22 +11,25 @@ permissions:
 jobs:
   build-engine-candidate:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout Axey project
         uses: actions/checkout@v4
         with:
           ref: axey-doppelganger
-      - name: Checkout upstream engine candidate
+      - name: Checkout pinned upstream engine candidate
         uses: actions/checkout@v4
         with:
           repository: ISEKHON/VirtualApp
-          ref: main
+          ref: b3c634ad7941765df3da84a207aca94b7861afae
           path: engine-upstream
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
       - name: Set up Android SDK and NDK
         uses: android-actions/setup-android@v3
         with:
@@ -35,7 +38,7 @@ jobs:
         working-directory: engine-upstream
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon --stacktrace assembleDebug
       - name: List APK outputs
         run: find engine-upstream/app/build/outputs/apk -type f -name '*.apk' -print
       - name: Upload candidate APKs for device testing
