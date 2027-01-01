@@ -2,20 +2,21 @@
 
 ## Candidate under evaluation
 
-Repository: https://github.com/ISEKHON/VirtualApp
-License file in the repository: Apache-2.0.
-Candidate architecture: in-process app virtualization with virtual package/process management, UID virtualization, Binder service proxies, and native file-path redirection.
+Repository: https://github.com/ISEKHON/VirtualApp  
+Pinned source commit: `b3c634ad7941765df3da84a207aca94b7861afae`  
+License: Apache-2.0.  
+Architecture: in-process app virtualization with virtual package/process management, UID virtualization, Binder service proxies, and native file-path redirection.
 
-## Why this is only a candidate
+## Current upstream compatibility evidence
 
-The upstream README calls the project highly unstable and not recommended for production. Its app module is configured for compileSdk 34, AGP 7.4.2, Gradle 7.5 and NDK 21.4.7075529. The documentation includes Android 15/16 issue notes, but the README's tested-device table specifically reports Android 14 on a Redmi device. Documentation claims are not a substitute for testing on Axey's target phone.
+The pinned upstream revision contains a January 2027 compatibility update describing Android 11–16 fixes, including Android 16 transaction handling, hidden-API fallback strategies, Android 11+ storage fallback, Android 13+ receiver flags, and foreground-service permission updates. Its commit message reports a successful EditText/IME test on an API 35 emulator. The README's physical-device test table still identifies a Redmi device running Android 14. These are upstream claims, not proof that Axey works on the user's Android 16 phone.
+
+The project itself explicitly describes the engine as highly unstable and not recommended for production. It uses compileSdk 34, AGP 7.4.2, Gradle 7.5, and NDK 21.4.7075529. Building the upstream APK is only the first gate.
 
 Known limitations documented upstream include:
-- Hidden API exemptions can fail on Android 15–16 and may cause initialization crashes.
-- Background activity launch restrictions can stop some launches.
-- Certificate parsing fallback may present a fake signature, causing some apps (including apps with strict signature checks) to refuse to run.
-- Cloned processes share the host app's SELinux context, so some system resources can be unavailable.
-- Dynamic code loading and native library compatibility require device testing.
+- Some apps may fail strict signature or certificate checks because fallback parsing can expose a fake signature.
+- Cloned processes share the host app's SELinux context, so some system resources may be unavailable.
+- Background activity launch restrictions, dynamic code loading, native libraries, and device-vendor behavior require real-device testing.
 - Xposed is disabled on Android 14+ due to ART incompatibility; Axey does not need to enable it.
 
 ## VSPhone comparison
@@ -25,7 +26,7 @@ VSPhone's public VS Cloner guide says to grant root access to Termux in the clou
 ## Integration gates
 
 Do not bundle the candidate into the production Axey APK until:
-1. Its source builds reproducibly in CI.
+1. Its source builds reproducibly in CI from the pinned commit.
 2. A test APK installs and launches on the target ARM64 phone.
 3. A benign test app can be installed, launched, and given separate app data in two virtual instances.
 4. Core functions such as keyboard, camera, notifications, storage picker, WebView, and Play Services are evaluated.
