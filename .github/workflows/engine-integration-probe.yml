@@ -1,0 +1,67 @@
+name: Axey engine integration probe
+
+on:
+  push:
+    branches: [ axey-doppelganger ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrate-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Axey
+        uses: actions/checkout@v4
+        with:
+          ref: axey-doppelganger
+
+      - name: Checkout pinned VirtualApp engine source
+        uses: actions/checkout@v4
+        with:
+          repository: ISEKHON/VirtualApp
+          ref: b3c634ad7941765df3da84a207aca94b7861afae
+          path: engine-upstream
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 platforms;android-30 build-tools;30.0.3 ndk;21.4.7075529'
+
+      - name: Add AGP 8 namespace to upstream library module
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("engine-upstream/lib/build.gradle")
+          s = p.read_text()
+          marker = "android {"
+          if "namespace " not in s:
+              s = s.replace(marker, marker + "\n    namespace 'com.lody.virtual'", 1)
+          p.write_text(s)
+          PY
+
+      - name: Build Axey with embedded engine library
+        run: gradle --no-daemon assembleDebug
+
+      - name: Verify embedded engine classes and native library
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libva++.so'
+          unzip -p "$APK" classes.dex > /tmp/axey-classes.dex
+          strings /tmp/axey-classes.dex | grep -q 'com/lody/virtual/client/core/VirtualCore'
+          echo "Engine classes and ARM64 native library are packaged."
+
+      - name: Upload integration probe APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Axey-engine-integration-probe
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
