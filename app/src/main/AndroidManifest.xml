@@ -17,7 +17,10 @@
             android:label="Axey Work Profile"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
-            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+            </intent-filter>
         </receiver>
         <activity android:name=".ProfileCommandActivity" android:exported="true">
             <intent-filter><action android:name="com.axey.doppelganger.INSTALL_EXISTING" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
