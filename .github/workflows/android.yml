@@ -10,28 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: ISEKHON/VirtualApp
-          ref: b3c634ad7941765df3da84a207aca94b7861afae
-          path: engine-upstream
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 platforms;android-30 build-tools;30.0.3 ndk;21.4.7075529'
-      - name: Add AGP 8 namespace to upstream library module
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("engine-upstream/lib/build.gradle")
-          s = p.read_text()
-          if "namespace " not in s:
-              s = s.replace("android {", "android {\\n    namespace 'com.lody.virtual'", 1)
-          p.write_text(s)
-          PY
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -41,6 +26,6 @@ jobs:
         run: test -s app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Axey-Doppelganger-debug-${{ github.run_number }}
+          name: Axey-Doppelganger-work-profile
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
