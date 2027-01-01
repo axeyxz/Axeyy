@@ -2,3 +2,12 @@ pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal()
 dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
 rootProject.name = 'AxeyDoppelganger'
 include ':app'
+
+// The engine source is checked out by the engine-integration CI job.
+// Keeping this conditional lets the normal lightweight dashboard build
+// remain reproducible when the upstream source is not present locally.
+def engineDir = file('engine-upstream/lib')
+if (engineDir.exists()) {
+    include ':engine'
+    project(':engine').projectDir = engineDir
+}
